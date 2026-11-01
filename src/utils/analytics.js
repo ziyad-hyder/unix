@@ -9,6 +9,10 @@ export const EVENT_SCHEMAS = {
   sign_up: ['method'],
   error_shown: ['error_code'],
 
+  // Sprint 1: Password Recovery (zero-parameter by design — no email, code or password)
+  password_reset_request: [],
+  password_reset_complete: [],
+
   // Sprint 2: Marketplace Discovery & Navigation
   search: ['search_term'],
   select_content: ['content_type', 'item_id'],

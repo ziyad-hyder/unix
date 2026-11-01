@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { UniXLogoMark } from '../components/Navbar';
 import Footer from '../components/Footer';
+import ForgotPasswordModal from '../components/ForgotPasswordModal';
 import { normalizePhone } from '../utils/phone';
 import { getFriendlyErrorMessage } from '../utils/errors';
 
@@ -49,6 +50,7 @@ export default function LoginPage() {
   const [loginRollNumber, setLoginRollNumber] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   // Sign Up state: 1 (Details) -> 2 (Verify OTP) -> 3 (Create Password) -> 4 (Optional WhatsApp)
   const [signUpStep, setSignUpStep] = useState(1);
@@ -392,9 +394,18 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <label htmlFor={loginPasswordId} className="block text-xs font-semibold text-ink-primary mb-1">
-                  Account Password
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor={loginPasswordId} className="block text-xs font-semibold text-ink-primary">
+                    Account Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotPassword(true)}
+                    className="text-[11px] font-medium text-brand-secondary hover:text-brand-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary rounded"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-secondary">
                     <Lock className="w-4 h-4" />
@@ -808,6 +819,19 @@ export default function LoginPage() {
         {/* Trimmed single-line footer */}
         <Footer compact className="mt-5" />
       </div>
+
+      <ForgotPasswordModal
+        isOpen={showForgotPassword}
+        onClose={() => setShowForgotPassword(false)}
+        initialRollNumber={loginRollNumber}
+        onSuccess={() => {
+          setShowForgotPassword(false);
+          setLoginPassword('');
+          setErrorMessage('');
+          setSuccessMessage('');
+          setInfoMessage('Password updated. Please sign in with your new password.');
+        }}
+      />
     </div>
   );
 }

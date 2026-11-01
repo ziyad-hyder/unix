@@ -51,6 +51,18 @@ Real-time push notifications keep students informed throughout the transaction l
 
 ---
 
+## Account recovery
+
+Forgotten passwords are recovered from the sign-in screen in three steps: enter your roll number (or campus email), receive a six-digit reset code in your official `@kitsw.ac.in` inbox, then choose and confirm a new password.
+
+- **Campus email only**: reset codes are delivered exclusively to the official campus mailbox tied to the account, so recovery stays inside the verified student community.
+- **Security cooldowns**: repeat code requests are throttled with a visible countdown, and repeated incorrect code entries temporarily lock the code. Guessing a code is not viable, and the wait is shown rather than hidden.
+- **Masked confirmation**: the screen echoes only a partially masked campus address (`b2****52@kitsw.ac.in`), confirming the destination without printing the full address.
+- **Accessible by design**: the dialog traps focus, closes on `Esc`, restores focus to the "Forgot password?" trigger, and announces each step and status message to screen readers.
+- **Straight back to sign-in**: a successful reset closes the dialog and returns you immediately to the sign-in form with a confirmation notice, ready to log in with the new password.
+
+---
+
 ## Technical challenges
 
 ### Cross-site auth on iOS Safari
@@ -106,7 +118,7 @@ Modal workflows (item creation, editing, detail inspection, and profile settings
 
 UniX is fully installable as a standalone PWA on mobile and desktop devices. A smart, non-intrusive install banner detects current display mode, hides permanently if already running standalone, respects 7-day timed dismissals, and unmounts immediately upon installation.
 
-Styling uses a custom palette called Inception: `#173541` (primary), `#557C86` (slate), `#FAFAF8` (canvas). Inter for text, monospace for verification codes. Privacy-conscious usage telemetry (GA4) uses client-side allowlisting to map user journeys without ever transmitting phone numbers, verification codes, or personal query text. 128 unit tests cover transaction state transitions, priority request grouping, terminal pinning, time formatting, countdown calculations, PWA standalone detection, platform-specific install rules, label enums, pagination merge, phone normalization, policy constants, web push utilities, and analytics guardrails (`npm test`).
+Styling uses a custom palette called Inception: `#173541` (primary), `#557C86` (slate), `#FAFAF8` (canvas). Inter for text, monospace for verification codes. Privacy-conscious usage telemetry (GA4) uses client-side allowlisting to map user journeys without ever transmitting phone numbers, verification codes, or personal query text. 129 unit tests cover transaction state transitions, priority request grouping, terminal pinning, time formatting, countdown calculations, PWA standalone detection, platform-specific install rules, label enums, pagination merge, phone normalization, policy constants, web push utilities, password reset analytics, and analytics guardrails (`npm test`).
 
 ### Brand identity
 

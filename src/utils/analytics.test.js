@@ -62,6 +62,8 @@ describe('analytics.js test suite', () => {
     assert.deepStrictEqual(EVENT_SCHEMAS.push_subscribe, []);
     assert.deepStrictEqual(EVENT_SCHEMAS.push_unsubscribe, []);
     assert.deepStrictEqual(EVENT_SCHEMAS.push_test_sent, []);
+    assert.deepStrictEqual(EVENT_SCHEMAS.password_reset_request, []);
+    assert.deepStrictEqual(EVENT_SCHEMAS.password_reset_complete, []);
   });
 
   test('trackEvent forwards only allowlisted keys and drops unlisted/PII parameters', () => {
@@ -243,6 +245,23 @@ describe('analytics.js test suite', () => {
       completion_type: 'auto_complete',
     });
     assert.strictEqual(capturedEvents[0].params.sensitive_timer_data, undefined);
+  });
+
+  test('password reset events carry zero parameters and never leak PII', () => {
+    trackEvent('password_reset_request', {
+      email: 'student@kitsw.ac.in',
+      rollNumber: 'b24cs052',
+    });
+    assert.strictEqual(capturedEvents.length, 1);
+    assert.deepStrictEqual(capturedEvents[0].params, {});
+
+    trackEvent('password_reset_complete', {
+      email: 'student@kitsw.ac.in',
+      code: '123456',
+      newPassword: 'super-secret',
+    });
+    assert.strictEqual(capturedEvents.length, 2);
+    assert.deepStrictEqual(capturedEvents[1].params, {});
   });
 
   test('trackEvent fails silently when window.gtag is undefined or throws', () => {
