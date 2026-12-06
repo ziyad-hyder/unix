@@ -39,11 +39,17 @@ Codes are derived with HMAC-SHA256 from a server secret and the transaction id, 
 
 ### Late-return penalties
 
-An overdue lease freezes the borrower's account only if both parties confirmed the lease. Leases that started automatically after an owner's unilateral handoff are excluded. A freeze blocks new requests. Login, returns and owner actions keep working.
+A lease that stays overdue for 72 hours freezes the borrower's account, but only if both parties confirmed the lease. Leases that started automatically after an owner's unilateral handoff are excluded. A freeze blocks new requests. Login, returns and owner actions keep working.
 
 ### Contact reveal
 
 WhatsApp numbers never appear on listings. They are revealed to both parties only while a transaction is in an active state, and hidden again when it ends. Phone numbers are prompted contextually (missing numbers return `PHONE_REQUIRED`, presenting an "Add WhatsApp number" button) and normalized to E.164 (+91).
+
+### Onboarding
+
+New students get short, contextual guidance instead of a manual. Four helper topics cover the welcome screen, the marketplace, listing an item and the transactions hub. Each opens automatically once, the first time it is relevant, and can be reopened any time from the "How it works" button. Welcome opens on first visit, Listing opens before the first "List an Item", and Transactions opens on the first visit to that tab.
+
+The copy is generated from the same policy constants the app enforces (`policy.js`), so the numbers it quotes, such as the overdue freeze window and the code lockout, cannot drift from the real rules. Whether a topic was already shown is stored per device in `localStorage`; if storage is unavailable, nothing auto-opens.
 
 ### Push notifications
 
@@ -114,17 +120,19 @@ Lease cards show a live countdown and switch to overdue styling when time runs o
 
 The My Transactions hub organizes incoming and outgoing requests into three priority tiers: **Needs Action** (actionable items with live counter badges on the navigation tab), **In Progress** (active leases with countdowns and pickup/return verification codes), and a collapsible **History** section for terminal transactions (`COMPLETED`, `CANCELLED`, `REJECTED`, `EXPIRED`). To avoid the jarring effect of cards disappearing instantly when completed or cancelled, newly closed transactions are pinned for 6 seconds with a calm/neutral status notice before transitioning to History.
 
-Modal workflows (item creation, editing, detail inspection, and profile settings) use a centralized `useModalA11y` hook enforcing a top-of-stack focus trap, ref-counted body scroll locking, and Esc key dismissal. Background silent polling refreshes transactions every 20 seconds while active, guarded by request sequence counters to prevent stale responses from overwriting newer state. Destructive actions use a dedicated `ConfirmDialog` modal, and an application-wide `ErrorBoundary` catches unexpected client faults gracefully.
+Modal workflows (item creation, editing, detail inspection, profile settings and the onboarding helpers) use a centralized `useModalA11y` hook enforcing a top-of-stack focus trap, ref-counted body scroll locking, and Esc key dismissal. Background silent polling refreshes transactions every 20 seconds while active, guarded by request sequence counters to prevent stale responses from overwriting newer state. Destructive actions use a dedicated `ConfirmDialog` modal, and an application-wide `ErrorBoundary` catches unexpected client faults gracefully.
+
+Listing cards fall back to a category icon when an item has no photo or its image fails to load, so the grid stays even. Timestamps on cards are relative ("2h ago") with the full IST time on hover. Secondary text meets contrast guidelines, and animations respect `prefers-reduced-motion`.
 
 UniX is fully installable as a standalone PWA on mobile and desktop devices. A smart, non-intrusive install banner detects current display mode, hides permanently if already running standalone, respects 7-day timed dismissals, and unmounts immediately upon installation.
 
-Styling uses a custom palette called Inception: `#173541` (primary), `#557C86` (slate), `#FAFAF8` (canvas). Inter for text, monospace for verification codes. Privacy-conscious usage telemetry (GA4) uses client-side allowlisting to map user journeys without ever transmitting phone numbers, verification codes, or personal query text. 129 unit tests cover transaction state transitions, priority request grouping, terminal pinning, time formatting, countdown calculations, PWA standalone detection, platform-specific install rules, label enums, pagination merge, phone normalization, policy constants, web push utilities, password reset analytics, and analytics guardrails (`npm test`).
+Styling uses a custom palette called Inception: `#173541` (primary), `#557C86` (slate), `#FAFAF8` (canvas). Inter for text, monospace for verification codes. Privacy-conscious usage telemetry (GA4) uses client-side allowlisting to map user journeys without ever transmitting phone numbers, verification codes, or personal query text. 140 unit tests cover transaction state transitions, priority request grouping, terminal pinning, time and relative-time formatting, onboarding content and seen-state, countdown calculations, PWA standalone detection, platform-specific install rules, label enums, pagination merge, phone normalization, policy constants, web push utilities, password reset analytics, and analytics guardrails (`npm test`).
 
 ### Brand identity
 
 The UniX mark is called "The Instrument". It is an engineering drafting compass reduced to its two legs and a central pivot. It references equipment every engineering student recognizes, so it avoids generic e-commerce icons and fintech exchange arrows.
 
-The pivot has two readings: a single origin splitting into two paths (the point of exchange), and one campus supplying different tools to its members. The Inception palette above is part of the same identity. Brand assets (SVG marks, logo lockups, apple touch icons, favicons) are in `public/` and `src/assets/`.
+The pivot has two readings: a single origin splitting into two paths (the point of exchange), and one campus supplying different tools to its members. The Inception palette above is part of the same identity. Brand assets (SVG marks, logo lockups, apple touch icons, favicons and a full-bleed maskable icon for Android) are in `public/` and `src/assets/`.
 
 ---
 
@@ -158,6 +166,8 @@ Open `http://localhost:5173`. `VITE_API_URL` is the only client-side variable. T
 ## Author
 
 Built by [Ziyad Hyder](https://ziyadhyder.dev) (CSE, KITS Warangal), creator of [KITS One](https://ziyadhyder.dev/kits-one).
+
+UniX is launching officially at KITSW with the backing of C-I2RE.
 
 The backend is in a private repo; walkthroughs available on request.
 
