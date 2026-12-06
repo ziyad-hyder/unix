@@ -176,7 +176,7 @@ export default function InstallBanner({
             <button
               type="button"
               onClick={handleDismiss}
-              className="text-ink-secondary/70 hover:text-ink-primary hover:bg-brand-primary/5 rounded-lg p-1 transition-colors cursor-pointer -mr-1 -mt-1"
+              className="text-ink-secondary/85 hover:text-ink-primary hover:bg-brand-primary/5 rounded-lg p-1 transition-colors cursor-pointer -mr-1 -mt-1"
               aria-label={dismissAriaLabel}
             >
               <X className="w-4 h-4" aria-hidden="true" />

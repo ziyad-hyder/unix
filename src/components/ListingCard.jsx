@@ -1,10 +1,19 @@
-import React from 'react';
-import { RefreshCw, Clock, User as UserIcon, ArrowUpRight } from 'lucide-react';
-import { formatDateTime } from '../utils/time';
+import React, { useState } from 'react';
+import { RefreshCw, Clock, User as UserIcon, ArrowUpRight, Calculator, Ruler, Cpu, Package } from 'lucide-react';
+import { formatDateTime, formatRelativeTime } from '../utils/time';
 import { categoryLabel, typeLabel, rentalPeriodLabel, formatPrice } from '../utils/labels';
 
+const CATEGORY_ICONS = {
+  CALCULATOR: Calculator,
+  DRAFTING: Ruler,
+  ELECTRONICS: Cpu,
+};
+
 export default function ListingCard({ listing, onClick }) {
+  const [imageFailed, setImageFailed] = useState(false);
   const { title, description, type, category, price, rentalRate, rentalPeriod, depositAmount, swapPreferences, imageUrl, owner, createdAt } = listing;
+
+  const CategoryIcon = CATEGORY_ICONS[category] || Package;
 
   const typeConfig = {
     SELL: {
@@ -39,16 +48,21 @@ export default function ListingCard({ listing, onClick }) {
     >
       <div>
         {/* Optional Listing Image */}
-        {imageUrl && (
-          <div className="mb-3.5 -mt-1 -mx-1 rounded-lg overflow-hidden border border-brand-secondary/15 bg-brand-bg/50">
+        <div className="mb-3.5 -mt-1 -mx-1 rounded-lg overflow-hidden border border-brand-secondary/15 bg-brand-bg/50">
+          {imageUrl && !imageFailed ? (
             <img
               src={imageUrl}
               alt={title}
               loading="lazy"
+              onError={() => setImageFailed(true)}
               className="w-full h-36 object-cover group-hover:scale-[1.02] transition-transform duration-200"
             />
-          </div>
-        )}
+          ) : (
+            <div className="w-full h-36 flex items-center justify-center bg-brand-primary/5" aria-hidden="true">
+              <CategoryIcon className="w-9 h-9 text-brand-secondary/60" />
+            </div>
+          )}
+        </div>
 
         {/* Top Header: Type & Category Badges */}
         <div className="flex items-center justify-between gap-2 mb-3">
@@ -78,7 +92,6 @@ export default function ListingCard({ listing, onClick }) {
         <div className="mt-4 pt-3 border-t border-brand-secondary/15">
           {type === 'SELL' && (
             <div className="flex items-baseline gap-1">
-              <span className="text-xs text-ink-secondary font-medium">Price:</span>
               <span className="text-base font-bold text-ink-primary">
                 {formatPrice(price)}
               </span>
@@ -120,14 +133,14 @@ export default function ListingCard({ listing, onClick }) {
       </div>
 
       {/* Footer: Owner & Timestamp */}
-      <div className="mt-4 pt-3 border-t border-brand-secondary/15 flex items-center justify-between text-[11px] text-ink-secondary/70">
+      <div className="mt-4 pt-3 border-t border-brand-secondary/15 flex items-center justify-between text-[11px] text-ink-secondary/85">
         <div className="flex items-center gap-1.5 text-ink-secondary truncate max-w-[65%]">
           <UserIcon className="w-3.5 h-3.5 shrink-0 text-brand-secondary/70" />
           <span className="truncate font-medium">{owner?.fullName || owner?.email?.split('@')[0]}</span>
         </div>
-        <div className="flex items-center gap-1 shrink-0 font-mono text-ink-secondary/70">
+        <div className="flex items-center gap-1 shrink-0 font-mono text-ink-secondary/85" title={formatDateTime(createdAt)}>
           <Clock className="w-3 h-3" />
-          <span>{formatDateTime(createdAt)}</span>
+          <span>{formatRelativeTime(createdAt)}</span>
         </div>
       </div>
     </div>

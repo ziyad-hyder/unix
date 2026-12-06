@@ -842,7 +842,7 @@ export default function DashboardPage() {
             <ArrowLeftRight className="w-3.5 h-3.5" />
             <span>My Transactions</span>
             {totalNeedsActionCount > 0 && (
-              <span className="inline-flex items-center justify-center px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-brand-accent text-white">
+              <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-accent text-white">
                 {totalNeedsActionCount}
               </span>
             )}
@@ -858,6 +858,7 @@ export default function DashboardPage() {
             <div className="space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 {/* Category Filters */}
+                <div className="relative min-w-0">
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
                   {CATEGORY_FILTERS.map((cat) => (
                     <button
@@ -875,6 +876,8 @@ export default function DashboardPage() {
                       {cat.label}
                     </button>
                   ))}
+                </div>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-brand-bg to-transparent sm:hidden" />
                 </div>
 
                 {/* Search Input */}
@@ -1145,7 +1148,7 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between mb-3 gap-2">
                     <div>
                       <h2 className="text-base font-bold text-ink-primary">
-                        Incoming Requests <span className="text-ink-secondary/70 font-normal">({incomingRequests.length})</span>
+                        Incoming Requests <span className="text-ink-secondary/85 font-normal">({incomingRequests.length})</span>
                       </h2>
                       <p className="text-xs text-ink-secondary">
                         Students requesting to buy, rent, or swap your listed items.
@@ -1208,7 +1211,7 @@ export default function DashboardPage() {
             {/* Section 2: My Outgoing Requests (Requester View) */}
             <div className="pt-5 border-t border-brand-secondary/20">
               <h2 className="text-base font-bold text-ink-primary mb-1">
-                My Outgoing Requests <span className="text-ink-secondary/70 font-normal">({outgoingRequests.length})</span>
+                My Outgoing Requests <span className="text-ink-secondary/85 font-normal">({outgoingRequests.length})</span>
               </h2>
               <p className="text-xs text-ink-secondary mb-3">
                 Track requests you have made for other students' items.

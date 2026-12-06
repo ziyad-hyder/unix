@@ -338,6 +338,7 @@ export default function ListingDetailModal({
                 <img
                   src={listing.imageUrl}
                   alt={listing.title}
+                  onError={(e) => { e.currentTarget.parentElement.hidden = true; }}
                   className="w-full h-full max-h-56 object-cover"
                 />
               </div>
@@ -354,7 +355,7 @@ export default function ListingDetailModal({
 
             {/* Pricing & Terms */}
             <div className="p-3.5 rounded-xl border border-brand-secondary/20 bg-white">
-              <h4 className="text-[10px] font-bold text-ink-secondary/70 uppercase tracking-wider mb-1.5">Terms & Pricing</h4>
+              <h4 className="text-[10px] font-bold text-ink-secondary/85 uppercase tracking-wider mb-1.5">Terms & Pricing</h4>
               {listing.type === 'SELL' && (
                 <div className="flex items-baseline gap-2">
                   <span className="text-xl font-bold text-ink-primary">
@@ -399,10 +400,10 @@ export default function ListingDetailModal({
                 </div>
                 <div>
                   <p className="font-semibold text-ink-primary">{listing.owner?.fullName || 'Campus Peer'}</p>
-                  <p className="text-[11px] text-ink-secondary/70 font-mono">{listing.owner?.email}</p>
+                  <p className="text-[11px] text-ink-secondary/85 font-mono">{listing.owner?.email}</p>
                 </div>
               </div>
-              <div className="text-right text-[11px] text-ink-secondary/70">
+              <div className="text-right text-[11px] text-ink-secondary/85">
                 <p>Listed</p>
                 <p className="font-mono text-ink-secondary">{formatDateTime(listing.createdAt)}</p>
               </div>

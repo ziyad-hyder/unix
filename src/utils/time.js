@@ -42,6 +42,38 @@ export function formatDateTime(iso) {
 }
 
 /**
+ * Compact relative time for dense UI (cards).
+ * "just now" / "5m ago" / "3h ago" / "2d ago"; 7+ days falls back to "22 Oct 2026" (IST).
+ * Future timestamps (clock skew) are treated as "just now".
+ *
+ * @param {string|Date|number} iso
+ * @param {number} [now=Date.now()]
+ * @returns {string}
+ */
+export function formatRelativeTime(iso, now = Date.now()) {
+  if (!iso) return '';
+  const date = iso instanceof Date ? iso : new Date(iso);
+  if (isNaN(date.getTime())) return '';
+
+  const diff = now - date.getTime();
+  const MIN = 60000;
+  const HOUR = 60 * MIN;
+  const DAY = 24 * HOUR;
+
+  if (diff < MIN) return 'just now';
+  if (diff < HOUR) return `${Math.floor(diff / MIN)}m ago`;
+  if (diff < DAY) return `${Math.floor(diff / HOUR)}h ago`;
+  if (diff < 7 * DAY) return `${Math.floor(diff / DAY)}d ago`;
+
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: DISPLAY_TZ,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+}
+
+/**
  * Formats a duration in milliseconds into human-readable text.
  * No mental math:
  *   - 2 days 3 hours / 1 day 1 hour / 1 day (when hours = 0)

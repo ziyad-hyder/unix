@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { DISPLAY_TZ, formatDateTime, formatDuration, formatAutoCompleteRemaining } from './time.js';
+import { DISPLAY_TZ, formatDateTime, formatRelativeTime, formatDuration, formatAutoCompleteRemaining } from './time.js';
 
 describe('time.js test suite', () => {
   describe('DISPLAY_TZ', () => {
@@ -167,6 +167,27 @@ describe('time.js test suite', () => {
         formatAutoCompleteRemaining('invalid-date', baseNow, 48),
         'auto-completes in 48h'
       );
+    });
+  });
+
+  describe('formatRelativeTime', () => {
+    const now = new Date('2026-10-28T12:00:00Z').getTime();
+
+    test('buckets: just now, minutes, hours, days', () => {
+      assert.strictEqual(formatRelativeTime(now - 30 * 1000, now), 'just now');
+      assert.strictEqual(formatRelativeTime(now - 5 * 60000, now), '5m ago');
+      assert.strictEqual(formatRelativeTime(now - 3 * 3600000, now), '3h ago');
+      assert.strictEqual(formatRelativeTime(now - 2 * 86400000, now), '2d ago');
+    });
+
+    test('7+ days falls back to IST date', () => {
+      assert.strictEqual(formatRelativeTime('2026-10-10T12:00:00Z', now), '10 Oct 2026');
+    });
+
+    test('future timestamps and bad input', () => {
+      assert.strictEqual(formatRelativeTime(now + 60000, now), 'just now');
+      assert.strictEqual(formatRelativeTime(null, now), '');
+      assert.strictEqual(formatRelativeTime('nope', now), '');
     });
   });
 });

@@ -377,7 +377,7 @@ export default function CreateListingModal({ isOpen, onClose, onSuccess }) {
 
               <div>
                 <label htmlFor={depositId} className="block text-xs font-semibold text-ink-primary mb-1">
-                  Refundable Security Deposit (INR) <span className="text-ink-secondary/70 font-normal">(optional)</span>
+                  Refundable Security Deposit (INR) <span className="text-ink-secondary/85 font-normal">(optional)</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-primary font-bold text-xs">
@@ -435,7 +435,7 @@ export default function CreateListingModal({ isOpen, onClose, onSuccess }) {
           {/* Optional Listing Image Picker */}
           <div>
             <label htmlFor={imageInputId} className="block text-xs font-semibold text-ink-primary mb-1 cursor-pointer">
-              Photo of Item <span className="text-ink-secondary/70 font-normal">(optional, single image)</span>
+              Photo of Item <span className="text-ink-secondary/85 font-normal">(optional, single image)</span>
             </label>
             
             <input

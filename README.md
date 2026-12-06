@@ -159,6 +159,6 @@ Open `http://localhost:5173`. `VITE_API_URL` is the only client-side variable. T
 
 Built by [Ziyad Hyder](https://ziyadhyder.dev) (CSE, KITS Warangal), creator of [KITS One](https://ziyadhyder.dev/kits-one).
 
-UniX is an independent student project and is not affiliated with KITS Administration. The backend is in a private repo; walkthroughs available on request.
+The backend is in a private repo; walkthroughs available on request.
 
 All rights reserved.
