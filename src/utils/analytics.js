@@ -44,6 +44,9 @@ export const EVENT_SCHEMAS = {
   install_banner_dismissed: ['platform'],
   pwa_install: ['platform', 'outcome'],
 
+  // Onboarding helpers
+  onboarding_view: ['topic_id', 'trigger'],
+
   // Sprint 3: Web Push Lifecycle
   push_subscribe: [],
   push_unsubscribe: [],

@@ -15,14 +15,16 @@ import { useMinuteTicker } from '../components/transactions/Badges';
 import { 
   PlusCircle, Search, PackageOpen, 
   Layers, ArrowLeftRight, Check, X, AlertCircle, RefreshCw,
-  ChevronDown
+  ChevronDown, HelpCircle
 } from 'lucide-react';
 import { getFriendlyErrorMessage } from '../utils/errors';
 import { mergePage } from '../utils/pagination';
-import { AUTO_START_HOURS, AUTO_COMPLETE_HOURS } from '../utils/policy';
+import { AUTO_COMPLETE_HOURS } from '../utils/policy';
 import { detectNewlyClosed, groupRequests, getClosedNotice } from '../utils/transactionState';
 import { categoryLabel, typeLabel } from '../utils/labels';
 import { trackEvent, sanitizeSearchTerm } from '../utils/analytics';
+import OnboardingModal from '../components/OnboardingModal';
+import { ONBOARDING_TOPICS, hasSeenOnboarding, markOnboardingSeen } from '../utils/onboarding';
 
 const CATEGORY_FILTERS = [
   { id: 'ALL', label: categoryLabel('ALL') },
@@ -77,6 +79,37 @@ export default function DashboardPage() {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedType, setSelectedType] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Onboarding helper modal: { topicId, auto, then }
+  const [onboarding, setOnboarding] = useState(null);
+
+  const showTopicOnce = useCallback((topicId, then) => {
+    if (hasSeenOnboarding(topicId)) return false;
+    // Mark on open, so a refresh or closed tab never re-triggers an auto-popup.
+    markOnboardingSeen(topicId);
+    setOnboarding({ topicId, auto: true, then });
+    return true;
+  }, []);
+
+  const onboardingRef = useRef(null);
+  onboardingRef.current = onboarding;
+
+  const handleCloseOnboarding = useCallback(() => {
+    const current = onboardingRef.current;
+    if (!current) return;
+    setOnboarding(null);
+    if (current.then) setTimeout(current.then, 0);
+  }, []);
+
+  // First visit: welcome helper
+  useEffect(() => {
+    showTopicOnce(ONBOARDING_TOPICS.WELCOME);
+  }, [showTopicOnce]);
+
+  const handleListItemClick = useCallback(() => {
+    const open = () => setIsCreateModalOpen(true);
+    if (!showTopicOnce(ONBOARDING_TOPICS.LISTING, open)) open();
+  }, [showTopicOnce]);
 
   // Debounced search tracking (fires 600ms after user pauses typing)
   useEffect(() => {
@@ -584,7 +617,7 @@ export default function DashboardPage() {
       case 'MANUAL_HANDOVER_OWNER':
         return {
           title: 'Record Manual Handover',
-          message: `Mark this item as handed over without a verification code?\n\nThe lease clock starts when the borrower confirms receipt, or automatically after ${AUTO_START_HOURS} hours. Unconfirmed manual handovers do not penalize either account.`,
+          message: `Mark this item as handed over without a verification code?\n\nThe lease clock starts when the borrower confirms receipt.`,
           confirmLabel: 'Record Handover',
           cancelLabel: 'Cancel',
           danger: false,
@@ -593,7 +626,7 @@ export default function DashboardPage() {
       case 'MANUAL_RECEIPT_BORROWER':
         return {
           title: 'Confirm Receipt Manually',
-          message: `Confirm that you have physically received this item from the owner without using a code?\n\nThis will immediately start your lease clock instead of waiting for the ${AUTO_START_HOURS}-hour auto-start window.`,
+          message: `Confirm that you have physically received this item from the owner without using a code?\n\nThis will start your lease clock immediately.`,
           confirmLabel: 'Confirm Receipt',
           cancelLabel: 'Cancel',
           danger: false,
@@ -803,9 +836,23 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="shrink-0">
+          <div className="shrink-0 flex items-center gap-2">
             <button
-              onClick={() => setIsCreateModalOpen(true)}
+              type="button"
+              onClick={() =>
+                setOnboarding({
+                  topicId: activeTab === 'TRANSACTIONS' ? ONBOARDING_TOPICS.TRANSACTIONS : ONBOARDING_TOPICS.MARKETPLACE,
+                  auto: false,
+                })
+              }
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold text-ink-secondary hover:text-ink-primary hover:bg-brand-primary/5 border border-brand-secondary/25 transition-colors cursor-pointer"
+              aria-label="How this page works"
+            >
+              <HelpCircle className="w-4 h-4 text-brand-secondary" />
+              <span>How it works</span>
+            </button>
+            <button
+              onClick={handleListItemClick}
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-brand-primary hover:bg-brand-secondary active:bg-brand-primary transition-colors cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
@@ -832,6 +879,7 @@ export default function DashboardPage() {
             onClick={() => {
               handleTabChange('TRANSACTIONS');
               fetchTransactions();
+              showTopicOnce(ONBOARDING_TOPICS.TRANSACTIONS);
             }}
             className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
               activeTab === 'TRANSACTIONS'
@@ -1031,7 +1079,7 @@ export default function DashboardPage() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => setIsCreateModalOpen(true)}
+                    onClick={handleListItemClick}
                     className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-brand-primary hover:bg-brand-secondary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                   >
                     <PlusCircle className="w-3.5 h-3.5" />
@@ -1267,6 +1315,12 @@ export default function DashboardPage() {
     )}
 
       </main>
+
+      <OnboardingModal
+        topicId={onboarding?.topicId}
+        auto={onboarding?.auto}
+        onClose={handleCloseOnboarding}
+      />
 
       {/* Footer */}
       <Footer />
