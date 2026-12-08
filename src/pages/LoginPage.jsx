@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useId } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   School, User, Lock, KeyRound, ArrowRight, CheckCircle,
@@ -78,6 +78,30 @@ export default function LoginPage() {
 
   const selectedLoginCampus = CAMPUSES.find((c) => c.id === loginCampus) || CAMPUSES[0];
   const selectedSignUpCampus = CAMPUSES.find((c) => c.id === signUpCampus) || CAMPUSES[0];
+
+  const consentNotice = (
+    <p className="text-[11px] text-center text-ink-secondary leading-relaxed">
+      By creating an account you agree to the{' '}
+      <Link
+        to="/terms"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-brand-primary font-medium underline underline-offset-2 hover:text-brand-secondary"
+      >
+        Terms
+      </Link>{' '}
+      and{' '}
+      <Link
+        to="/privacy"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-brand-primary font-medium underline underline-offset-2 hover:text-brand-secondary"
+      >
+        Privacy Policy
+      </Link>
+      .
+    </p>
+  );
 
   useEffect(() => {
     if (typeof window !== 'undefined' && sessionStorage.getItem('unix_session_expired')) {
@@ -579,6 +603,7 @@ export default function LoginPage() {
                       </>
                     )}
                   </button>
+                  {consentNotice}
                 </form>
               )}
 
@@ -727,6 +752,7 @@ export default function LoginPage() {
                   >
                     {loading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : 'Complete Registration & Sign In'}
                   </button>
+                  {consentNotice}
 
                   <div className="text-center pt-2 border-t border-brand-secondary/15">
                     <button

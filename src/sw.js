@@ -1,5 +1,5 @@
-import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching';
-import { registerRoute } from 'workbox-routing';
+import { precacheAndRoute, cleanupOutdatedCaches, createHandlerBoundToURL } from 'workbox-precaching';
+import { registerRoute, NavigationRoute } from 'workbox-routing';
 import { NetworkFirst } from 'workbox-strategies';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { ExpirationPlugin } from 'workbox-expiration';
@@ -11,6 +11,13 @@ clientsClaim();
 // 1. Workbox Precache (Injected by vite-plugin-pwa via self.__WB_MANIFEST)
 precacheAndRoute(self.__WB_MANIFEST || []);
 cleanupOutdatedCaches();
+
+// SPA navigation fallback so public routes (/terms, /privacy, /login) resolve directly
+registerRoute(
+  new NavigationRoute(createHandlerBoundToURL('/index.html'), {
+    denylist: [/^\/api\//],
+  })
+);
 
 // 2. NetworkFirst Runtime Caching for public listings ONLY (preserves existing buildId logic)
 const buildId = import.meta.env.VITE_BUILD_ID || 'v1';

@@ -4,6 +4,8 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
+import TermsPage from './pages/TermsPage';
+import PrivacyPage from './pages/PrivacyPage';
 import InstallBanner from './components/InstallBanner';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -14,8 +16,10 @@ export default function App() {
         <InstallBanner />
         <ErrorBoundary>
           <Routes>
-            {/* Public Auth View */}
+            {/* Public Views */}
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
 
             {/* Protected Views */}
             <Route element={<ProtectedRoute />}>
