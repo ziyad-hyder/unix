@@ -50,7 +50,6 @@ export const EVENT_SCHEMAS = {
   // Sprint 3: Web Push Lifecycle
   push_subscribe: [],
   push_unsubscribe: [],
-  push_test_sent: [],
 };
 
 /**

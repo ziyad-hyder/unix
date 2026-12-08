@@ -195,15 +195,3 @@ export async function unsubscribeFromPush() {
     throw error;
   }
 }
-
-/**
- * Calls backend POST /api/push/test to send a test notification to the current user.
- */
-export async function sendTestPush() {
-  try {
-    const res = await api.post('/api/push/test');
-    return res.data;
-  } catch (err) {
-    throw new Error(getFriendlyErrorMessage(err, 'Failed to send test push notification.'));
-  }
-}

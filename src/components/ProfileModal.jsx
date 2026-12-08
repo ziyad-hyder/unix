@@ -8,8 +8,7 @@ import {
 import { 
   getPushSubscriptionStatus, 
   subscribeToPush, 
-  unsubscribeFromPush,
-  sendTestPush 
+  unsubscribeFromPush 
 } from '../utils/push';
 import { normalizePhone } from '../utils/phone';
 import { getFriendlyErrorMessage } from '../utils/errors';
@@ -100,26 +99,6 @@ export default function ProfileModal({ isOpen, onClose, onSuccess }) {
       await checkPush();
     } catch (err) {
       setPushMessage({ type: 'error', text: getFriendlyErrorMessage(err, 'Failed to update push subscription.') });
-    } finally {
-      setPushActionLoading(false);
-    }
-  };
-
-  const handleSendTestPush = async () => {
-    setPushMessage(null);
-    setPushActionLoading(true);
-    try {
-      const res = await sendTestPush();
-      trackEvent('push_test_sent');
-      setPushMessage({
-        type: 'success',
-        text: res?.message || 'Test push notification dispatched! Check your device.',
-      });
-    } catch (err) {
-      setPushMessage({
-        type: 'error',
-        text: getFriendlyErrorMessage(err, 'Failed to send test push notification.'),
-      });
     } finally {
       setPushActionLoading(false);
     }
@@ -340,20 +319,6 @@ export default function ProfileModal({ isOpen, onClose, onSuccess }) {
                   <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" />
                 )}
                 <span>{pushMessage.text}</span>
-              </div>
-            )}
-
-            {/* Test Push trigger button when subscribed */}
-            {pushStatus.subscribed && (
-              <div className="pt-1 flex items-center justify-end">
-                <button
-                  type="button"
-                  onClick={handleSendTestPush}
-                  disabled={pushActionLoading}
-                  className="text-[11px] font-semibold text-brand-secondary hover:text-brand-primary underline transition-colors cursor-pointer flex items-center gap-1"
-                >
-                  Send test notification to this device
-                </button>
               </div>
             )}
           </div>

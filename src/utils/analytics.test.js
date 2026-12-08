@@ -61,7 +61,6 @@ describe('analytics.js test suite', () => {
     assert.deepStrictEqual(EVENT_SCHEMAS.pwa_install, ['platform', 'outcome']);
     assert.deepStrictEqual(EVENT_SCHEMAS.push_subscribe, []);
     assert.deepStrictEqual(EVENT_SCHEMAS.push_unsubscribe, []);
-    assert.deepStrictEqual(EVENT_SCHEMAS.push_test_sent, []);
     assert.deepStrictEqual(EVENT_SCHEMAS.password_reset_request, []);
     assert.deepStrictEqual(EVENT_SCHEMAS.password_reset_complete, []);
   });
@@ -225,12 +224,6 @@ describe('analytics.js test suite', () => {
     });
     assert.strictEqual(capturedEvents.length, 2);
     assert.deepStrictEqual(capturedEvents[1].params, {});
-
-    trackEvent('push_test_sent', {
-      device_token: 'tok-xyz',
-    });
-    assert.strictEqual(capturedEvents.length, 3);
-    assert.deepStrictEqual(capturedEvents[2].params, {});
   });
 
   test('transaction_complete correctly allows auto_complete completion_type', () => {
