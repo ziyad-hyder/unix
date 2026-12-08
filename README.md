@@ -75,9 +75,9 @@ Forgotten passwords are recovered from the sign-in screen in three steps: enter 
 
 The frontend (Cloudflare Pages) and the API are on different domains. Even with `SameSite=None; Secure`, WebKit's tracking prevention blocks the session cookie. The API now also returns the JWT in the login response body, and an Axios interceptor sends it as `Authorization: Bearer`. The Bearer token is kept in localStorage for iOS ITP compatibility, so it is readable by any XSS (mitigated by React auto-escaping and no user-HTML rendering); the HttpOnly cookie remains the fallback. The backend checks the header first and falls back to the cookie.
 
-### Memory limits on a 1 GB VM
+### Memory limits and hosting
 
-The API runs on Oracle's free tier, which required strict memory tuning to prevent OOM faults. Heap, metaspace, code cache and thread stacks are capped, the JVM uses the serial GC, and a swapfile acts as a last-resort buffer. An 80 MB metaspace cap crashed the app at startup, since Hibernate, Tomcat and Spring load far more classes during boot than at idle. 128 MB fixed it. A small Python watchdog (30 MB cap) monitors RAM, CPU, swap and OOM kills and sends Telegram alerts with recent logs.
+The API originally ran on a 1 GB Oracle Cloud VM, which required strict memory tuning to prevent OOM faults (heap, metaspace, code cache, thread stacks, serial GC, swapfile, and a 30 MB-capped Python watchdog). On 2026-12-07 it migrated to a 12 GB `VM.Standard.A1.Flex` VM (`unix-prod-vnic`) with relaxed JVM limits, while keeping the watchdog in place.
 
 ### Concurrent accepts
 
@@ -110,7 +110,7 @@ Flyway versioned migrations run at startup, so production schema changes are app
 | Data and storage | Oracle Autonomous Database 19c (mTLS), Cloudflare R2 |
 | Hosting | Cloudflare Pages (frontend), Oracle Cloud free VM with Nginx, systemd and Let's Encrypt (API) |
 | Push notifications | Web Push API, Service Worker push events |
-| Email | Gmail SMTP for OTPs and due-date reminders |
+| Email | OCI Email Delivery SMTP (`mail.ziyadhyder.dev`) for OTPs, password resets, and due-date reminders |
 
 ---
 
