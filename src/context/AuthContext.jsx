@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api, { resetUnauthorizedGuard } from '../api/api';
 import { trackEvent } from '../utils/analytics';
+import { unsubscribeFromPush } from '../utils/push';
 
 const AuthContext = createContext(null);
 
@@ -42,8 +43,12 @@ export const AuthProvider = ({ children }) => {
       } else {
         await forcedLogout();
       }
-    } catch {
-      await forcedLogout();
+    } catch (err) {
+      // Only drop the session when the server says the token is invalid.
+      // Network drops / 5xx on flaky campus Wi-Fi must not log the user out.
+      if (err?.status === 401 || err?.response?.status === 401) {
+        await forcedLogout();
+      }
     } finally {
       setLoading(false);
     }
@@ -130,6 +135,13 @@ export const AuthProvider = ({ children }) => {
 
   // 5. Logout
   const logout = async () => {
+    try {
+      // Remove this device's push subscription while the token is still valid,
+      // so the next user on a shared browser doesn't get this student's notifications.
+      await unsubscribeFromPush();
+    } catch (err) {
+      console.warn('Push unsubscribe on logout failed:', err);
+    }
     try {
       await api.post('/api/auth/logout');
     } catch (err) {
