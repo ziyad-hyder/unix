@@ -22,7 +22,7 @@ Engineering students buy calculators, drafting kits and lab components that go u
 
 ## Rentals
 
-Each rental moves through a 9-state machine: `PENDING`, `ACCEPTED`, `ACTIVE_LEASE`, `OVERDUE`, `RETURN_PENDING`, `COMPLETED`, `REJECTED`, `CANCELLED` and `EXPIRED`. The backend rejects invalid transitions; for example, a borrower can't cancel once the owner has recorded the handover, so nobody can keep an item without a lease. A background scheduler marks overdue leases, sends email reminders and expires stale requests.
+Each rental moves through a 9-state machine: `PENDING`, `ACCEPTED`, `ACTIVE_LEASE`, `OVERDUE`, `RETURN_PENDING`, `COMPLETED`, `REJECTED`, `CANCELLED` and `EXPIRED`. The backend rejects invalid transitions; for example, a borrower can't cancel once the owner has recorded the handover, so nobody can keep an item without a lease. A background scheduler marks overdue leases, sends reminders and expires stale requests.
 
 ```
 PENDING -> ACCEPTED -(handoff code)-> ACTIVE_LEASE -(return code)-> COMPLETED
@@ -39,7 +39,7 @@ Codes are derived with HMAC-SHA256 from a server secret and the transaction id, 
 
 ### Late-return penalties
 
-A lease that stays overdue for 72 hours freezes the borrower's account, but only if both parties confirmed the lease. Leases that started automatically after an owner's unilateral handoff are excluded, and their 72-hour reminder asks for the item back without warning about a freeze. A freeze blocks new requests. Login, returns and owner actions keep working.
+A lease that stays overdue for 72 hours freezes the borrower's account, but only if both parties confirmed the lease. Leases that started automatically after an owner's unilateral handoff are excluded, and their overdue reminders simply ask for the item back, with no warning about restrictions or a freeze. A freeze blocks new requests. Login, returns and owner actions keep working.
 
 ### Contact reveal
 
@@ -57,13 +57,19 @@ Real-time push notifications keep students informed throughout the transaction l
 
 ---
 
+## Signing up
+
+Sign-up uses your official campus email, and your roll number must match its first part (for `b24cs052@kitsw.ac.in`, the roll number is `B24CS052`). Roll numbers follow the KITSW format: a letter, the two-digit year, a two- or three-letter branch code and three digits, such as `B24CS052` or `B24CSM001`. Lateral-entry roll numbers ending in `L` (for example `B25CS325L`) are accepted too. Email addresses with a `+` alias are not accepted, so each student gets exactly one account.
+
+---
+
 ## Account recovery
 
 Forgotten passwords are recovered from the sign-in screen in three steps: enter your roll number (or campus email), receive a six-digit reset code in your official `@kitsw.ac.in` inbox, then choose and confirm a new password.
 
 - **Campus email only**: reset codes are delivered exclusively to the official campus mailbox tied to the account, so recovery stays inside the verified student community.
 - **Security cooldowns**: repeat code requests are throttled with a visible countdown, and repeated incorrect code entries temporarily lock the code. Guessing a code is not viable, and the wait is shown rather than hidden.
-- **Abuse limits**: sign-in, sign-up and recovery requests are rate-limited, and the app shows how long to wait instead of a generic error. If daily sign-up email capacity runs out, the app says so plainly and suggests trying again later.
+- **Friendly wait messages**: sign-in, sign-up and recovery requests are rate-limited. If you hit a limit, the app tells you how long to wait ("Please try again in 3 minutes") instead of showing a generic error. If the day's sign-up email capacity runs out, the app says so plainly and tells you when to try again.
 - **Masked confirmation**: the screen echoes only a partially masked campus address (`b2****52@kitsw.ac.in`), confirming the destination without printing the full address.
 - **Accessible by design**: the dialog traps focus, closes on `Esc`, restores focus to the "Forgot password?" trigger, and announces each step and status message to screen readers.
 - **Straight back to sign-in**: a successful reset closes the dialog and returns you immediately to the sign-in form with a confirmation notice, ready to log in with the new password.
@@ -84,11 +90,11 @@ The API originally ran on a 1 GB Oracle Cloud VM, which required strict memory t
 
 Two students can accept the same listing at the same moment. Optimistic locking on the listing lets exactly one request win, and the other sees a plain "someone else updated this, refresh and try again" message instead of a server error. Oversized photos get a clear "too large" message too.
 
-Requests are made on a listing's current terms, so while any request is pending the owner can still fix the title, description, category or photo, but can't change the type, price, rental rate, rental period or deposit underneath it. Closing a listing goes through delete, which declines pending requests and tells the requesters.
+Requests are made on a listing's current terms, so while any request is pending the owner can still fix the title, description, category or photo, but can't change the type, price, rental rate, rental period or deposit underneath it. Once a request is accepted or the item is out on rent, the listing is locked for editing until the deal is finished. Closing a listing goes through delete, which declines pending requests and tells the requesters.
 
 ### Image uploads
 
-Photos are compressed client-side on a canvas, then uploaded to Cloudflare R2 through the S3-compatible API. Images never touch the database. The server checks image dimensions before decoding and re-encodes every photo as a JPEG, which also strips metadata such as GPS location.
+Photos are compressed client-side on a canvas, then uploaded to Cloudflare R2 through the S3-compatible API. Images never touch the database. Every photo is then processed on the server: oversized images are refused with a clear message, and the rest are resized and re-saved as JPEGs, which removes hidden metadata such as the GPS location your phone camera may have recorded.
 
 ### PWA installation and edge deploy cache-busting
 
@@ -113,7 +119,7 @@ Flyway versioned migrations run at startup, so production schema changes are app
 | Data and storage | Oracle Autonomous Database 19c (mTLS), Cloudflare R2 |
 | Hosting | Cloudflare Pages (frontend), Oracle Cloud free VM with Nginx, systemd and Let's Encrypt (API) |
 | Push notifications | Web Push API, Service Worker push events |
-| Email | OCI Email Delivery SMTP (`mail.ziyadhyder.dev`) for OTPs, password resets, and due-date reminders |
+| Email | OCI Email Delivery SMTP (`mail.ziyadhyder.dev`) for OTPs, password resets, overdue reminders and handover/return confirmations |
 
 ---
 
@@ -129,7 +135,7 @@ Listing cards fall back to a category icon when an item has no photo or its imag
 
 UniX is fully installable as a standalone PWA on mobile and desktop devices. A smart, non-intrusive install banner detects current display mode, hides permanently if already running standalone, respects 7-day timed dismissals, and unmounts immediately upon installation. Public `/terms` and `/privacy` routes (backed by `public/_redirects` and a Service Worker `NavigationRoute` fallback) document campus guidelines, code-derived policy limits, data handling, and the `unix@ziyadhyder.dev` support contact, linked from the footer and sign-up notice.
 
-Styling uses a custom palette called Inception: `#173541` (primary), `#557C86` (slate), `#FAFAF8` (canvas). Inter for text, monospace for verification codes. Privacy-conscious usage telemetry (GA4) uses client-side allowlisting to map user journeys without ever transmitting phone numbers, verification codes, or personal query text. 143 unit tests cover transaction state transitions, priority request grouping, terminal pinning, time and relative-time formatting, onboarding content and seen-state, legal/support constants, countdown calculations, PWA standalone detection, platform-specific install rules, label enums, pagination merge, phone normalization, policy constants, web push utilities, password reset analytics, and analytics guardrails (`npm test`).
+Styling uses a custom palette called Inception: `#173541` (primary), `#557C86` (slate), `#FAFAF8` (canvas). Inter for text, monospace for verification codes. Privacy-conscious usage telemetry (GA4) uses client-side allowlisting to map user journeys without ever transmitting phone numbers, verification codes, or personal query text. 159 unit tests cover transaction state transitions, cancel eligibility, error messages and wait countdowns, priority request grouping, terminal pinning, time and relative-time formatting, onboarding content and seen-state, legal/support constants, countdown calculations, PWA standalone detection, platform-specific install rules, label enums, pagination merge, phone normalization, policy constants, web push utilities, password reset analytics, and analytics guardrails (`npm test`).
 
 ### Brand identity
 
