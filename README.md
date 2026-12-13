@@ -39,7 +39,7 @@ Codes are derived with HMAC-SHA256 from a server secret and the transaction id, 
 
 ### Late-return penalties
 
-A lease that stays overdue for 72 hours freezes the borrower's account, but only if both parties confirmed the lease. Leases that started automatically after an owner's unilateral handoff are excluded. A freeze blocks new requests. Login, returns and owner actions keep working.
+A lease that stays overdue for 72 hours freezes the borrower's account, but only if both parties confirmed the lease. Leases that started automatically after an owner's unilateral handoff are excluded, and their 72-hour reminder asks for the item back without warning about a freeze. A freeze blocks new requests. Login, returns and owner actions keep working.
 
 ### Contact reveal
 
