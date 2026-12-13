@@ -43,3 +43,13 @@ Thumbs.db
 
 # Local assistant notes (kept locally, not published)
 CLAUDE.md
+
+# Temp, coverage and editor junk
+*.tmp
+*.temp
+*~
+*.orig
+*.rej
+coverage/
+.nyc_output/
+deploy.log
