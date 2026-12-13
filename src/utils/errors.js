@@ -14,6 +14,7 @@ export const ERROR_CODE_MAP = {
   IN_FLIGHT_TRANSACTION: 'Cannot modify or delete this item because an active transaction is currently in progress.',
   CONFLICT: 'Someone else updated this at the same time. Refresh the page and try again.',
   FILE_TOO_LARGE: 'That photo is too large to upload. Please choose an image under 5 MB.',
+  LISTING_HAS_ACTIVE_TRANSACTION: 'This listing has an accepted request or an item out on rent, so it can\'t be edited until that is finished.',
   LISTING_HAS_PENDING_REQUESTS: 'This listing has pending requests. You can still edit the title, description, category or photo, but not the type, price, rental rate, rental period or deposit until you accept or decline them.',
   ILLEGAL_TRANSITION: 'This transaction action cannot be performed in its current status.',
   HANDOFF_ALREADY_RECORDED: 'The owner has already recorded the handover, so this request can no longer be cancelled. Confirm receipt, or contact the owner if you did not get the item.',

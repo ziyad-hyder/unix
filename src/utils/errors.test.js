@@ -57,6 +57,12 @@ test('LISTING_HAS_PENDING_REQUESTS (F10) explains what can still be edited', () 
   assert.match(msg, /title, description, category or photo/);
 });
 
+test('LISTING_HAS_ACTIVE_TRANSACTION maps to edit-specific copy, not the raw server text', () => {
+  const msg = getFriendlyErrorMessage(apiError(409, { errorCode: 'LISTING_HAS_ACTIVE_TRANSACTION', message: 'raw server text' }));
+  assert.equal(msg, ERROR_CODE_MAP.LISTING_HAS_ACTIVE_TRANSACTION);
+  assert.match(msg, /can't be edited/);
+});
+
 test('CONFLICT (F17) maps to refresh-and-retry copy', () => {
   const msg = getFriendlyErrorMessage(apiError(409, { errorCode: 'CONFLICT', message: 'raw server text' }));
   assert.equal(msg, ERROR_CODE_MAP.CONFLICT);
