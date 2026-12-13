@@ -3,6 +3,7 @@ import {
   CheckCircle2, AlertCircle, RefreshCw, MessageCircle, Clock, Check, X 
 } from 'lucide-react';
 import { typeLabel } from '../../utils/labels';
+import { canBorrowerCancel } from '../../utils/transactionState';
 import { toWhatsAppUrl } from '../../utils/phone';
 import { formatDateTime, formatAutoCompleteRemaining } from '../../utils/time';
 import { AUTO_COMPLETE_HOURS } from '../../utils/policy';
@@ -202,14 +203,20 @@ export default function OutgoingRequestCard({
             )}
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-              <button
-                onClick={() => onConfirmState({ type: 'CANCEL', request: req })}
-                disabled={actionLoadingId === req.id}
-                className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-tight text-xs font-semibold text-ink-secondary hover:text-red-700 bg-white hover:bg-red-50 border border-brand-secondary/25 hover:border-red-200 transition-colors cursor-pointer disabled:opacity-50 w-full sm:w-auto"
-              >
-                <X className="w-3.5 h-3.5" />
-                <span>Cancel</span>
-              </button>
+              {canBorrowerCancel(req) ? (
+                <button
+                  onClick={() => onConfirmState({ type: 'CANCEL', request: req })}
+                  disabled={actionLoadingId === req.id}
+                  className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-tight text-xs font-semibold text-ink-secondary hover:text-red-700 bg-white hover:bg-red-50 border border-brand-secondary/25 hover:border-red-200 transition-colors cursor-pointer disabled:opacity-50 w-full sm:w-auto"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Cancel</span>
+                </button>
+              ) : (
+                <span className="text-[11px] text-ink-secondary">
+                  The owner recorded the handover. Confirm receipt once you have the item.
+                </span>
+              )}
 
               {req.handedOverAt ? (
                 <button
@@ -242,6 +249,7 @@ export default function OutgoingRequestCard({
         {req.status === 'ACCEPTED' && req.listing?.type !== 'RENT' && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span className="text-[11px] text-ink-secondary">Meet owner in person to complete exchange.</span>
+            {canBorrowerCancel(req) && (
             <button
               onClick={() => onConfirmState({ type: 'CANCEL', request: req })}
               disabled={actionLoadingId === req.id}
@@ -250,6 +258,7 @@ export default function OutgoingRequestCard({
               <X className="w-3.5 h-3.5" />
               <span>Cancel</span>
             </button>
+            )}
           </div>
         )}
 

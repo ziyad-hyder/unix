@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert';
 import {
+  canBorrowerCancel,
   needsAction,
   isHistory,
   detectNewlyClosed,
@@ -263,5 +264,25 @@ describe('transactionState.js test suite', () => {
       assert.strictEqual(getClosedNotice(null), null);
       assert.strictEqual(getClosedNotice(undefined), null);
     });
+  });
+});
+
+describe('canBorrowerCancel (F11)', () => {
+  test('PENDING can always be cancelled', () => {
+    assert.strictEqual(canBorrowerCancel({ status: 'PENDING' }), true);
+  });
+
+  test('ACCEPTED can be cancelled until the owner records the handover', () => {
+    assert.strictEqual(canBorrowerCancel({ status: 'ACCEPTED', handedOverAt: null }), true);
+    assert.strictEqual(canBorrowerCancel({ status: 'ACCEPTED' }), true);
+    assert.strictEqual(canBorrowerCancel({ status: 'ACCEPTED', handedOverAt: '2026-12-13T10:00:00Z' }), false);
+  });
+
+  test('later and terminal statuses cannot be cancelled; bad input is false', () => {
+    for (const status of ['ACTIVE_LEASE', 'OVERDUE', 'RETURN_PENDING', 'COMPLETED', 'CANCELLED', 'REJECTED', 'EXPIRED']) {
+      assert.strictEqual(canBorrowerCancel({ status }), false, status);
+    }
+    assert.strictEqual(canBorrowerCancel(null), false);
+    assert.strictEqual(canBorrowerCancel('PENDING'), false);
   });
 });

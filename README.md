@@ -22,7 +22,7 @@ Engineering students buy calculators, drafting kits and lab components that go u
 
 ## Rentals
 
-Each rental moves through a 9-state machine: `PENDING`, `ACCEPTED`, `ACTIVE_LEASE`, `OVERDUE`, `RETURN_PENDING`, `COMPLETED`, `REJECTED`, `CANCELLED` and `EXPIRED`. The backend rejects invalid transitions. A background scheduler marks overdue leases, sends email reminders and expires stale requests.
+Each rental moves through a 9-state machine: `PENDING`, `ACCEPTED`, `ACTIVE_LEASE`, `OVERDUE`, `RETURN_PENDING`, `COMPLETED`, `REJECTED`, `CANCELLED` and `EXPIRED`. The backend rejects invalid transitions; for example, a borrower can't cancel once the owner has recorded the handover, so nobody can keep an item without a lease. A background scheduler marks overdue leases, sends email reminders and expires stale requests.
 
 ```
 PENDING -> ACCEPTED -(handoff code)-> ACTIVE_LEASE -(return code)-> COMPLETED

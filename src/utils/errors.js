@@ -13,6 +13,7 @@ export const ERROR_CODE_MAP = {
   CODE_LOCKED: `Too many incorrect attempts. Try again in ${CODE_LOCK_MINUTES} minutes.`,
   IN_FLIGHT_TRANSACTION: 'Cannot modify or delete this item because an active transaction is currently in progress.',
   ILLEGAL_TRANSITION: 'This transaction action cannot be performed in its current status.',
+  HANDOFF_ALREADY_RECORDED: 'The owner has already recorded the handover, so this request can no longer be cancelled. Confirm receipt, or contact the owner if you did not get the item.',
   PHONE_REQUIRED: 'A phone number is required on your profile before requesting or accepting transactions.',
   FORBIDDEN: 'You do not have permission to perform this action.',
   UNAUTHORIZED: 'Your session has expired. Please log in again.',

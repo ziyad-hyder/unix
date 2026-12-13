@@ -44,3 +44,9 @@ test('getRetryAfterSeconds prefers the body, ignores junk and non-positive value
 test('errors.js loads under plain node (no Vite import.meta.env)', () => {
   assert.equal(typeof getFriendlyErrorMessage({ status: 0 }), 'string');
 });
+
+test('HANDOFF_ALREADY_RECORDED (F11) maps to friendly copy, not the raw server text', () => {
+  const msg = getFriendlyErrorMessage(apiError(409, { errorCode: 'HANDOFF_ALREADY_RECORDED', message: 'raw server text' }));
+  assert.equal(msg, ERROR_CODE_MAP.HANDOFF_ALREADY_RECORDED);
+  assert.match(msg, /can no longer be cancelled/);
+});

@@ -28,6 +28,20 @@ export const BORROWER_ACTION_STATUSES = Object.freeze([
 ]);
 
 /**
+ * Whether the borrower may still cancel: PENDING, or ACCEPTED before the owner recorded the
+ * handover. After a recorded handover the backend refuses with 409 HANDOFF_ALREADY_RECORDED,
+ * because the borrower may already hold the item.
+ *
+ * @param {Object} req - The transaction object
+ * @returns {boolean}
+ */
+export function canBorrowerCancel(req) {
+  if (!req || typeof req !== 'object') return false;
+  if (req.status === 'PENDING') return true;
+  return req.status === 'ACCEPTED' && !req.handedOverAt;
+}
+
+/**
  * Determines whether a transaction requires immediate user action based on their role.
  *
  * @param {Object} req - The transaction object
