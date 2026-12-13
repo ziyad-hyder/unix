@@ -56,3 +56,14 @@ test('LISTING_HAS_PENDING_REQUESTS (F10) explains what can still be edited', () 
   assert.equal(msg, ERROR_CODE_MAP.LISTING_HAS_PENDING_REQUESTS);
   assert.match(msg, /title, description, category or photo/);
 });
+
+test('CONFLICT (F17) maps to refresh-and-retry copy', () => {
+  const msg = getFriendlyErrorMessage(apiError(409, { errorCode: 'CONFLICT', message: 'raw server text' }));
+  assert.equal(msg, ERROR_CODE_MAP.CONFLICT);
+  assert.match(msg, /Refresh the page/);
+});
+
+test('FILE_TOO_LARGE (F17) maps to friendly copy; a bare 413 (e.g. from the proxy) does too', () => {
+  assert.equal(getFriendlyErrorMessage(apiError(413, { errorCode: 'FILE_TOO_LARGE' })), ERROR_CODE_MAP.FILE_TOO_LARGE);
+  assert.match(getFriendlyErrorMessage(apiError(413, '<html>413 Request Entity Too Large</html>')), /too large/);
+});

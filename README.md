@@ -82,7 +82,7 @@ The API originally ran on a 1 GB Oracle Cloud VM, which required strict memory t
 
 ### Concurrent accepts
 
-Two students can accept the same listing at the same moment. Optimistic locking on the listing lets exactly one request win.
+Two students can accept the same listing at the same moment. Optimistic locking on the listing lets exactly one request win, and the other sees a plain "someone else updated this, refresh and try again" message instead of a server error. Oversized photos get a clear "too large" message too.
 
 Requests are made on a listing's current terms, so while any request is pending the owner can still fix the title, description, category or photo, but can't change the type, price, rental rate, rental period or deposit underneath it. Closing a listing goes through delete, which declines pending requests and tells the requesters.
 
