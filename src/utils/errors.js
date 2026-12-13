@@ -12,6 +12,7 @@ export const ERROR_CODE_MAP = {
   INVALID_CODE: 'Invalid verification code. Please check the 6-digit code and try again.',
   CODE_LOCKED: `Too many incorrect attempts. Try again in ${CODE_LOCK_MINUTES} minutes.`,
   IN_FLIGHT_TRANSACTION: 'Cannot modify or delete this item because an active transaction is currently in progress.',
+  LISTING_HAS_PENDING_REQUESTS: 'This listing has pending requests. You can still edit the title, description, category or photo, but not the type, price, rental rate, rental period or deposit until you accept or decline them.',
   ILLEGAL_TRANSITION: 'This transaction action cannot be performed in its current status.',
   HANDOFF_ALREADY_RECORDED: 'The owner has already recorded the handover, so this request can no longer be cancelled. Confirm receipt, or contact the owner if you did not get the item.',
   PHONE_REQUIRED: 'A phone number is required on your profile before requesting or accepting transactions.',

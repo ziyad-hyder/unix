@@ -84,6 +84,8 @@ The API originally ran on a 1 GB Oracle Cloud VM, which required strict memory t
 
 Two students can accept the same listing at the same moment. Optimistic locking on the listing lets exactly one request win.
 
+Requests are made on a listing's current terms, so while any request is pending the owner can still fix the title, description, category or photo, but can't change the type, price, rental rate, rental period or deposit underneath it. Closing a listing goes through delete, which declines pending requests and tells the requesters.
+
 ### Image uploads
 
 Photos are compressed client-side on a canvas, then uploaded to Cloudflare R2 through the S3-compatible API. Images never touch the database. The server checks image dimensions before decoding and re-encodes every photo as a JPEG, which also strips metadata such as GPS location.

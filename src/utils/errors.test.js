@@ -50,3 +50,9 @@ test('HANDOFF_ALREADY_RECORDED (F11) maps to friendly copy, not the raw server t
   assert.equal(msg, ERROR_CODE_MAP.HANDOFF_ALREADY_RECORDED);
   assert.match(msg, /can no longer be cancelled/);
 });
+
+test('LISTING_HAS_PENDING_REQUESTS (F10) explains what can still be edited', () => {
+  const msg = getFriendlyErrorMessage(apiError(409, { errorCode: 'LISTING_HAS_PENDING_REQUESTS', message: 'raw server text' }));
+  assert.equal(msg, ERROR_CODE_MAP.LISTING_HAS_PENDING_REQUESTS);
+  assert.match(msg, /title, description, category or photo/);
+});
