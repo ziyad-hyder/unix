@@ -40,3 +40,6 @@ Thumbs.db
 .stylelintcache
 *.tsbuildinfo
 .npm
+
+# Local assistant notes (kept locally, not published)
+CLAUDE.md
