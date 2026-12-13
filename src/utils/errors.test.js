@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { getFriendlyErrorMessage, getRetryAfterSeconds, ERROR_CODE_MAP } from './errors.js';
+
+const apiError = (status, data = {}, headers = {}) => ({ response: { status, data, headers } });
+
+test('RATE_LIMITED uses remainingSeconds from the body as a countdown', () => {
+  const msg = getFriendlyErrorMessage(apiError(429, { errorCode: 'RATE_LIMITED', remainingSeconds: 125 }));
+  assert.equal(msg, 'Too many attempts from this network. Please try again in 3 minutes.');
+});
+
+test('RATE_LIMITED falls back to the Retry-After header', () => {
+  const msg = getFriendlyErrorMessage(apiError(429, { errorCode: 'RATE_LIMITED' }, { 'retry-after': '30' }));
+  assert.equal(msg, 'Too many attempts from this network. Please try again in less than a minute.');
+});
+
+test('RATE_LIMITED without timing shows the static copy', () => {
+  assert.equal(getFriendlyErrorMessage(apiError(429, { errorCode: 'RATE_LIMITED' })), ERROR_CODE_MAP.RATE_LIMITED);
+});
+
+test('EMAIL_CAPACITY shows friendly copy with hours until reset', () => {
+  const msg = getFriendlyErrorMessage(apiError(503, { errorCode: 'EMAIL_CAPACITY', remainingSeconds: 5 * 3600 + 600 }));
+  assert.equal(msg, "We've reached today's limit for sign-up emails. Please try again in 5 hours 10 minutes.");
+});
+
+test('EMAIL_CAPACITY without timing shows the static copy and never the raw server text', () => {
+  const msg = getFriendlyErrorMessage(apiError(503, { errorCode: 'EMAIL_CAPACITY', message: 'raw server text' }));
+  assert.equal(msg, ERROR_CODE_MAP.EMAIL_CAPACITY);
+});
+
+test('CODE_LOCKED countdown still works through the shared helper', () => {
+  const msg = getFriendlyErrorMessage(apiError(429, { errorCode: 'CODE_LOCKED', remainingSeconds: 600 }));
+  assert.equal(msg, 'Too many incorrect attempts. Try again in 10 minutes.');
+});
+
+test('getRetryAfterSeconds prefers the body, ignores junk and non-positive values', () => {
+  assert.equal(getRetryAfterSeconds(apiError(429, { remainingSeconds: 42 }, { 'retry-after': '99' })), 42);
+  assert.equal(getRetryAfterSeconds(apiError(429, {}, { 'retry-after': '99' })), 99);
+  assert.equal(getRetryAfterSeconds(apiError(429, {}, { 'retry-after': 'soon' })), null);
+  assert.equal(getRetryAfterSeconds(apiError(429, { remainingSeconds: 0 })), null);
+  assert.equal(getRetryAfterSeconds(undefined), null);
+});
+
+test('errors.js loads under plain node (no Vite import.meta.env)', () => {
+  assert.equal(typeof getFriendlyErrorMessage({ status: 0 }), 'string');
+});

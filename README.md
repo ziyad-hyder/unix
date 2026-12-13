@@ -63,6 +63,7 @@ Forgotten passwords are recovered from the sign-in screen in three steps: enter 
 
 - **Campus email only**: reset codes are delivered exclusively to the official campus mailbox tied to the account, so recovery stays inside the verified student community.
 - **Security cooldowns**: repeat code requests are throttled with a visible countdown, and repeated incorrect code entries temporarily lock the code. Guessing a code is not viable, and the wait is shown rather than hidden.
+- **Abuse limits**: sign-in, sign-up and recovery requests are rate-limited, and the app shows how long to wait instead of a generic error. If daily sign-up email capacity runs out, the app says so plainly and suggests trying again later.
 - **Masked confirmation**: the screen echoes only a partially masked campus address (`b2****52@kitsw.ac.in`), confirming the destination without printing the full address.
 - **Accessible by design**: the dialog traps focus, closes on `Esc`, restores focus to the "Forgot password?" trigger, and announces each step and status message to screen readers.
 - **Straight back to sign-in**: a successful reset closes the dialog and returns you immediately to the sign-in form with a confirmation notice, ready to log in with the new password.
@@ -85,7 +86,7 @@ Two students can accept the same listing at the same moment. Optimistic locking 
 
 ### Image uploads
 
-Photos are compressed client-side on a canvas, then uploaded to Cloudflare R2 through the S3-compatible API. Images never touch the database.
+Photos are compressed client-side on a canvas, then uploaded to Cloudflare R2 through the S3-compatible API. Images never touch the database. The server checks image dimensions before decoding and re-encodes every photo as a JPEG, which also strips metadata such as GPS location.
 
 ### PWA installation and edge deploy cache-busting
 

@@ -18,7 +18,24 @@ export const ERROR_CODE_MAP = {
   UNAUTHORIZED: 'Your session has expired. Please log in again.',
   RESOURCE_NOT_FOUND: 'The requested item or transaction could not be found.',
   VALIDATION_ERROR: 'Please check your input and try again.',
+  RATE_LIMITED: 'Too many attempts from this network. Please wait a few minutes and try again.',
+  EMAIL_CAPACITY: "We've reached today's limit for sign-up emails. Please try again tomorrow.",
 };
+
+/**
+ * Seconds until a retry is allowed, from the JSON body (`remainingSeconds`) or the
+ * `Retry-After` header. Returns null when neither is a positive number.
+ *
+ * @param {Error|Object} err
+ * @returns {number|null}
+ */
+export function getRetryAfterSeconds(err) {
+  const fromBody = err?.response?.data?.remainingSeconds ?? err?.remainingSeconds;
+  const header = err?.response?.headers?.['retry-after'];
+  const raw = fromBody ?? (header != null ? parseInt(header, 10) : null);
+  const seconds = Number(raw);
+  return raw != null && Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+}
 
 export const HTTP_STATUS_MAP = {
   0: "Can't reach the server. Check your connection and try again.",
@@ -43,7 +60,7 @@ export const HTTP_STATUS_MAP = {
  * @returns {string} Sanitized, user-facing error message
  */
 export function getFriendlyErrorMessage(err, fallbackMessage = 'An unexpected error occurred. Please try again.') {
-  if (import.meta.env.DEV) {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
     console.error('[API Error Detail]:', err);
   }
 
@@ -59,17 +76,32 @@ export function getFriendlyErrorMessage(err, fallbackMessage = 'An unexpected er
 
   const errorCode = rawErrorCode;
 
-  // 1. Check for CODE_LOCKED to show formatted retry duration
+  // 1. Lockouts and limits: show the server's Retry-After as a formatted countdown
   if (errorCode === 'CODE_LOCKED') {
-    const remainingSeconds =
-      err.response?.data?.remainingSeconds ??
-      (err.response?.headers?.['retry-after'] ? parseInt(err.response.headers['retry-after'], 10) : null);
-
-    if (remainingSeconds != null && !isNaN(remainingSeconds) && remainingSeconds > 0) {
+    const remainingSeconds = getRetryAfterSeconds(err);
+    if (remainingSeconds != null) {
       const waitText = formatDuration(remainingSeconds * 1000);
       return `Too many incorrect attempts. Try again in ${waitText}.`;
     }
     return ERROR_CODE_MAP.CODE_LOCKED;
+  }
+
+  if (errorCode === 'RATE_LIMITED') {
+    const remainingSeconds = getRetryAfterSeconds(err);
+    if (remainingSeconds != null) {
+      const waitText = formatDuration(remainingSeconds * 1000);
+      return `Too many attempts from this network. Please try again in ${waitText}.`;
+    }
+    return ERROR_CODE_MAP.RATE_LIMITED;
+  }
+
+  if (errorCode === 'EMAIL_CAPACITY') {
+    const remainingSeconds = getRetryAfterSeconds(err);
+    if (remainingSeconds != null) {
+      const waitText = formatDuration(remainingSeconds * 1000);
+      return `We've reached today's limit for sign-up emails. Please try again in ${waitText}.`;
+    }
+    return ERROR_CODE_MAP.EMAIL_CAPACITY;
   }
 
   // 2. Check for INVALID_CODE with remaining attempts
