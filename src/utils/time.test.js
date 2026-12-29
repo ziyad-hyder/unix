@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { DISPLAY_TZ, formatDateTime, formatRelativeTime, formatDuration, formatAutoCompleteRemaining } from './time.js';
+import { DISPLAY_TZ, formatDateTime, formatRelativeTime, formatDuration, formatAutoCompleteRemaining, getTimeRemaining } from './time.js';
 
 describe('time.js test suite', () => {
   describe('DISPLAY_TZ', () => {
@@ -189,5 +189,75 @@ describe('time.js test suite', () => {
       assert.strictEqual(formatRelativeTime(null, now), '');
       assert.strictEqual(formatRelativeTime('nope', now), '');
     });
+  });
+});
+
+describe('getTimeRemaining (shared Due in / Overdue by text)', () => {
+  const MIN = 60 * 1000;
+  const HOUR = 60 * MIN;
+  const DAY = 24 * HOUR;
+  // Reported case: due 31 Dec 2026 12:18 am IST = 2026-12-30T18:48:00Z
+  const dueIso = '2026-12-30T18:48:00Z';
+  const due = new Date(dueIso).getTime();
+
+  test('exactly 24h -> Due in 1 day', () => {
+    assert.deepStrictEqual(getTimeRemaining(dueIso, due - DAY), { overdue: false, text: 'Due in 1 day' });
+  });
+
+  test('23h59m -> Due in 23 hours 59 minutes (no round-up to 24 hours)', () => {
+    assert.strictEqual(getTimeRemaining(dueIso, due - (23 * HOUR + 59 * MIN)).text, 'Due in 23 hours 59 minutes');
+  });
+
+  test('23h59m30s rounds down, not up to "24 hours"', () => {
+    assert.strictEqual(getTimeRemaining(dueIso, due - (DAY - 30 * 1000)).text, 'Due in 23 hours 59 minutes');
+  });
+
+  test('24h01m -> Due in 1 day (no jump to "1 day 1 hour")', () => {
+    assert.strictEqual(getTimeRemaining(dueIso, due - (DAY + MIN)).text, 'Due in 1 day');
+    assert.strictEqual(getTimeRemaining(dueIso, due - (DAY + 1000)).text, 'Due in 1 day');
+  });
+
+  test('25h -> Due in 1 day 1 hour; 2d 3h 59m -> 2 days 3 hours', () => {
+    assert.strictEqual(getTimeRemaining(dueIso, due - 25 * HOUR).text, 'Due in 1 day 1 hour');
+    assert.strictEqual(getTimeRemaining(dueIso, due - (2 * DAY + 3 * HOUR + 59 * MIN)).text, 'Due in 2 days 3 hours');
+  });
+
+  test('under 1 hour shows minutes; under 1 minute shows less than a minute', () => {
+    assert.strictEqual(getTimeRemaining(dueIso, due - (59 * MIN + 59 * 1000)).text, 'Due in 59 minutes');
+    assert.strictEqual(getTimeRemaining(dueIso, due - 1 * MIN).text, 'Due in 1 minute');
+    assert.strictEqual(getTimeRemaining(dueIso, due - 30 * 1000).text, 'Due in less than a minute');
+  });
+
+  test('just overdue', () => {
+    assert.deepStrictEqual(getTimeRemaining(dueIso, due), { overdue: true, text: 'Overdue by less than a minute' });
+    assert.deepStrictEqual(getTimeRemaining(dueIso, due + 1000), { overdue: true, text: 'Overdue by less than a minute' });
+    assert.strictEqual(getTimeRemaining(dueIso, due + 2 * MIN + 59 * 1000).text, 'Overdue by 2 minutes');
+  });
+
+  test('many days overdue', () => {
+    assert.strictEqual(getTimeRemaining(dueIso, due + 10 * DAY + 5 * HOUR + 30 * MIN).text, 'Overdue by 10 days 5 hours');
+    assert.strictEqual(getTimeRemaining(dueIso, due + 1 * DAY).text, 'Overdue by 1 day');
+  });
+
+  test('two clocks a few seconds apart around the 24h mark give the same text', () => {
+    const a = getTimeRemaining(dueIso, due - DAY - 5000).text; // stale clock
+    const b = getTimeRemaining(dueIso, due - DAY + 5000).text; // fresh clock
+    assert.strictEqual(a, 'Due in 1 day');
+    assert.strictEqual(b, 'Due in 23 hours 59 minutes');
+    // Same `now` -> identical output, which is how the cards now call it.
+    assert.deepStrictEqual(getTimeRemaining(dueIso, due - DAY), getTimeRemaining(dueIso, due - DAY));
+  });
+
+  test('time zone: IST-offset and UTC forms of the same instant agree', () => {
+    const now = due - 3 * HOUR;
+    assert.deepStrictEqual(getTimeRemaining('2026-12-31T00:18:00+05:30', now), getTimeRemaining(dueIso, now));
+    assert.deepStrictEqual(getTimeRemaining(new Date(due), now), getTimeRemaining(dueIso, now));
+    assert.strictEqual(getTimeRemaining(dueIso, now).text, 'Due in 3 hours');
+  });
+
+  test('missing or invalid dueAt -> null', () => {
+    assert.strictEqual(getTimeRemaining(null, due), null);
+    assert.strictEqual(getTimeRemaining('', due), null);
+    assert.strictEqual(getTimeRemaining('not a date', due), null);
   });
 });

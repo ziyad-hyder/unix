@@ -134,6 +134,57 @@ export function formatDuration(ms) {
   return `${hourStr} ${minStr}`;
 }
 
+const MINUTE_MS = 60000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+function plural(n, unit) {
+  return `${n} ${unit}${n === 1 ? '' : 's'}`;
+}
+
+/**
+ * Formats a non-negative distance to/from a deadline, always rounding DOWN so a countdown never
+ * promises more time than is left and has no jump at the 24h boundary:
+ *   24h -> "1 day", 23h59m -> "23 hours 59 minutes", 24h01m -> "1 day", 25h -> "1 day 1 hour",
+ *   59m59s -> "59 minutes", under 1 minute -> "less than a minute".
+ */
+function formatDeadlineDistance(ms) {
+  if (ms < MINUTE_MS) return 'less than a minute';
+  if (ms < HOUR_MS) return plural(Math.floor(ms / MINUTE_MS), 'minute');
+  if (ms < DAY_MS) {
+    const totalMinutes = Math.floor(ms / MINUTE_MS);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    return minutes === 0 ? plural(hours, 'hour') : `${plural(hours, 'hour')} ${plural(minutes, 'minute')}`;
+  }
+  const totalHours = Math.floor(ms / HOUR_MS);
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  return hours === 0 ? plural(days, 'day') : `${plural(days, 'day')} ${plural(hours, 'hour')}`;
+}
+
+/**
+ * Single source of truth for "Due in ..." / "Overdue by ..." text. Every countdown on a card must
+ * use this with the same `now`, so two places on one card can never disagree.
+ * The deadline is an absolute instant (the API sends ISO-8601 with an offset), so the result does
+ * not depend on the browser's time zone.
+ *
+ * @param {string|Date|number} dueAt - Deadline
+ * @param {number} [now=Date.now()] - Current epoch ms
+ * @returns {{ overdue: boolean, text: string } | null} null when dueAt is missing or invalid
+ */
+export function getTimeRemaining(dueAt, now = Date.now()) {
+  if (dueAt == null || dueAt === '') return null;
+  const due = dueAt instanceof Date ? dueAt.getTime() : new Date(dueAt).getTime();
+  if (isNaN(due) || now == null || isNaN(now)) return null;
+
+  const diff = due - now;
+  if (diff > 0) {
+    return { overdue: false, text: `Due in ${formatDeadlineDistance(diff)}` };
+  }
+  return { overdue: true, text: `Overdue by ${formatDeadlineDistance(-diff)}` };
+}
+
 /**
  * Calculates and formats the auto-complete remaining duration for RETURN_PENDING transactions.
  * Uses returnedAt timestamp + autoCompleteHours window compared to current time.
@@ -159,5 +210,5 @@ export function formatAutoCompleteRemaining(returnedAt, now = Date.now(), autoCo
     return 'Completing shortly';
   }
 
-  return `auto-completes in ${formatDuration(diffMs)}`;
+  return `auto-completes in ${formatDeadlineDistance(diffMs)}`;
 }

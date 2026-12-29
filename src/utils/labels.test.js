@@ -7,6 +7,8 @@ import {
   rentalPeriodLabel,
   formatPrice,
   toTitleCase,
+  transactionStatusLabel,
+  TRANSACTION_STATUS_LABELS,
 } from './labels.js';
 
 describe('labels.js test suite', () => {
@@ -129,5 +131,30 @@ describe('labels.js test suite', () => {
       assert.equal(formatPrice('not_a_number'), 'Price on request');
       assert.equal(formatPrice(NaN), 'Price on request');
     });
+  });
+});
+
+describe('transactionStatusLabel', () => {
+  const ALL_STATUSES = ['PENDING', 'ACCEPTED', 'ACTIVE_LEASE', 'OVERDUE', 'RETURN_PENDING', 'COMPLETED', 'REJECTED', 'CANCELLED', 'EXPIRED'];
+
+  it('maps ACTIVE_LEASE to "Active rental"', () => {
+    assert.equal(transactionStatusLabel('ACTIVE_LEASE'), 'Active rental');
+  });
+
+  it('has a readable label for every backend TransactionStatus', () => {
+    assert.deepEqual(Object.keys(TRANSACTION_STATUS_LABELS).sort(), [...ALL_STATUSES].sort());
+    for (const s of ALL_STATUSES) {
+      const label = transactionStatusLabel(s);
+      assert.ok(label && !label.includes('_') && label !== s, `${s} -> ${label}`);
+    }
+    assert.equal(transactionStatusLabel('REJECTED'), 'Declined');
+    assert.equal(transactionStatusLabel('RETURN_PENDING'), 'Return pending');
+  });
+
+  it('never shows a raw enum for unknown values', () => {
+    assert.equal(transactionStatusLabel('SOME_NEW_STATE'), 'Some new state');
+    assert.equal(transactionStatusLabel(''), '');
+    assert.equal(transactionStatusLabel(null), '');
+    assert.equal(transactionStatusLabel('constructor'), 'Constructor');
   });
 });

@@ -60,7 +60,7 @@ export default function OutgoingRequestCard({
 
           <div className="flex items-center gap-1.5 flex-wrap sm:shrink-0 sm:justify-end">
             <StatusBadge status={req.status} />
-            <CountdownBadge req={req} />
+            <CountdownBadge req={req} now={now} />
 
             {/* WhatsApp Connect Button (rendered only when phone is returned by API) */}
             {req.listing?.owner?.phone && (() => {
@@ -267,7 +267,7 @@ export default function OutgoingRequestCard({
             <div className="p-3 rounded-control bg-brand-bg border border-brand-secondary/20 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-brand-primary">Verify Return</span>
-                <CountdownBadge req={req} />
+                <CountdownBadge req={req} now={now} />
               </div>
               <p className="text-[11px] text-ink-secondary">
                 Ask the owner for their 6-digit return code at physical return.

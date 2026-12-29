@@ -26,6 +26,22 @@ export const RENTAL_PERIOD_LABELS = {
 };
 
 /**
+ * Display labels for every transaction status value the API returns.
+ * Display only: the API values themselves are unchanged.
+ */
+export const TRANSACTION_STATUS_LABELS = Object.freeze({
+  PENDING: 'Pending',
+  ACCEPTED: 'Accepted',
+  ACTIVE_LEASE: 'Active rental',
+  OVERDUE: 'Overdue',
+  RETURN_PENDING: 'Return pending',
+  COMPLETED: 'Completed',
+  REJECTED: 'Declined',
+  CANCELLED: 'Cancelled',
+  EXPIRED: 'Expired',
+});
+
+/**
  * Fallback helper that formats strings into Title Case.
  * e.g. "LAB_EQUIPMENT" -> "Lab Equipment", "textbooks" -> "Textbooks"
  */
@@ -57,6 +73,20 @@ export function categoryLabel(category) {
 export function typeLabel(type) {
   if (!type) return '';
   return TYPE_LABELS[type] || toTitleCase(type);
+}
+
+/**
+ * Returns the readable label for a transaction status ("ACTIVE_LEASE" -> "Active rental").
+ * Unknown future values fall back to sentence case ("SOME_NEW_STATE" -> "Some new state"),
+ * so a raw enum never reaches the UI.
+ */
+export function transactionStatusLabel(status) {
+  if (!status || typeof status !== 'string') return '';
+  if (Object.prototype.hasOwnProperty.call(TRANSACTION_STATUS_LABELS, status)) {
+    return TRANSACTION_STATUS_LABELS[status];
+  }
+  const words = status.trim().replace(/[_-]+/g, ' ').toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';
 }
 
 /**

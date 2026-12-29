@@ -60,7 +60,7 @@ export default function IncomingRequestCard({
 
           <div className="flex items-center gap-1.5 flex-wrap sm:shrink-0 sm:justify-end">
             <StatusBadge status={req.status} />
-            <CountdownBadge req={req} />
+            <CountdownBadge req={req} now={now} />
 
             {/* WhatsApp Connect Button (rendered only when phone is returned by API) */}
             {req.requester?.phone && (() => {
@@ -297,7 +297,7 @@ export default function IncomingRequestCard({
               <div className="p-3 rounded-control bg-brand-bg border border-brand-secondary/20 space-y-1 text-left">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold text-brand-primary">Return Verification Code</span>
-                  <CountdownBadge req={req} />
+                  <CountdownBadge req={req} now={now} />
                 </div>
                 <div className="py-1">
                   <div className="font-mono text-2xl font-bold tracking-widest text-ink-primary select-all">
@@ -313,7 +313,7 @@ export default function IncomingRequestCard({
                 <span className="text-xs text-ink-secondary">
                   {req.status === 'OVERDUE' ? 'Rental is overdue. Overdue notices sent to borrower.' : 'Lease active. Item is currently with borrower.'}
                 </span>
-                <CountdownBadge req={req} />
+                <CountdownBadge req={req} now={now} />
               </div>
             )}
           </div>
