@@ -904,10 +904,10 @@ export default function DashboardPage() {
           <div className="mt-6 space-y-6">
             {/* Filter & Search Toolbar */}
             <div className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              {/* Chips wrap at every width (never clip or scroll). Search gets its own row below lg. */}
+              <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
                 {/* Category Filters */}
-                <div className="relative min-w-0">
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                   {CATEGORY_FILTERS.map((cat) => (
                     <button
                       key={cat.id}
@@ -925,11 +925,9 @@ export default function DashboardPage() {
                     </button>
                   ))}
                 </div>
-                <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-brand-bg to-transparent sm:hidden" />
-                </div>
 
                 {/* Search Input */}
-                <div className="relative w-full sm:w-60">
+                <div className="relative w-full sm:max-w-xs lg:w-60 lg:shrink-0">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-secondary">
                     <Search className="w-3.5 h-3.5" />
                   </div>
