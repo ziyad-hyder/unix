@@ -5,6 +5,7 @@ import { X, PlusCircle, AlertCircle, RefreshCw, Image as ImageIcon, Upload, Tras
 import useModalA11y from '../hooks/useModalA11y';
 import ConfirmDialog from './ConfirmDialog';
 import { getFriendlyErrorMessage } from '../utils/errors';
+import { listingPhoneNumberError } from '../utils/listingText';
 import { trackEvent } from '../utils/analytics';
 
 const CATEGORIES = [
@@ -166,6 +167,12 @@ export default function CreateListingModal({ isOpen, onClose, onSuccess }) {
       if (swapPreferences.trim()) {
         payload.swapPreferences = swapPreferences.trim();
       }
+    }
+
+    const phoneError = listingPhoneNumberError(payload);
+    if (phoneError) {
+      setErrorMessage(phoneError);
+      return;
     }
 
     try {

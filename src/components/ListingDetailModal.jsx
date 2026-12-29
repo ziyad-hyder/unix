@@ -8,6 +8,7 @@ import {
   Edit3, Trash2, ArrowLeft, Save, Clock 
 } from 'lucide-react';
 import { getFriendlyErrorMessage } from '../utils/errors';
+import { listingPhoneNumberError } from '../utils/listingText';
 import { trackEvent } from '../utils/analytics';
 import { formatDateTime, formatDuration } from '../utils/time';
 import { FREEZE_AFTER_OVERDUE_HOURS } from '../utils/policy';
@@ -197,6 +198,12 @@ export default function ListingDetailModal({
       if (editSwapPreferences.trim()) {
         payload.swapPreferences = editSwapPreferences.trim();
       }
+    }
+
+    const phoneError = listingPhoneNumberError(payload);
+    if (phoneError) {
+      setErrorMessage(phoneError);
+      return;
     }
 
     try {
